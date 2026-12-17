@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מאמנת השירה שלי 🎤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#9e1030;--deep:#5c0818;--gold:#f6c445;--card:#fff9f0;--ink:#2a1015;--ok:#1fa25a;--mid:#e9a800;--off:#e23b3b;--weak:#8b5cf6;--sil:#d9cfc6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:linear-gradient(180deg,var(--deep),var(--red) 55%,#c2183c);background-attachment:fixed;color:var(--ink);font:18px/1.55 Rubik,Arial,sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2,h3{font-family:"Secular One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:.2em 0 .4em}
+h1{font-size:40px;color:#fff}h2{font-size:28px}h3{font-size:22px}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 90px}
+.scr{display:none}.scr.on{display:block}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h2{color:#fff;margin:0;font-size:26px;flex:1}
+.back{background:#fff;color:var(--red);border:0;border-radius:14px;padding:10px 16px;font:700 18px Rubik;cursor:pointer;min-height:46px;white-space:nowrap}
+.card{background:var(--card);border-radius:22px;padding:18px;margin:0 0 14px;box-shadow:0 6px 22px #0004}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:16px;font:700 21px Rubik;cursor:pointer;min-height:56px;margin:8px 0;background:var(--gold);color:var(--deep);box-shadow:0 4px 0 #b88a14}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b88a14}
+.btn.sec{background:#fff;color:var(--red);box-shadow:0 4px 0 #d8c8bd}
+.btn.stop{background:var(--off);color:#fff;box-shadow:0 4px 0 #9b1f1f}
+.btn.sm{display:inline-block;width:auto;font-size:17px;padding:10px 14px;min-height:46px;margin:4px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{text-align:center;color:#fff;padding:18px 0 6px}
+.hero .mic{font-size:72px;line-height:1}
+.hero p{margin:.2em 0;font-size:20px}
+.count{display:inline-block;background:var(--gold);color:var(--deep);border-radius:99px;padding:6px 16px;font-weight:700;margin-top:6px}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.menu button{background:var(--card);border:0;border-radius:22px;padding:18px 10px;font:700 20px Rubik;color:var(--ink);cursor:pointer;box-shadow:0 6px 18px #0004;min-height:120px}
+.menu button b{display:block;font-size:40px;margin-bottom:4px}
+.menu button small{display:block;font-weight:400;font-size:15px;color:#6b4a50}
+label{display:block;font-weight:500;margin:10px 0 4px}
+input,select,textarea{font:18px Rubik;width:100%;padding:12px;border-radius:12px;border:2px solid #e3d3c8;background:#fff;color:var(--ink)}
+textarea{min-height:180px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chk{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:18px}
+.chk input{width:26px;height:26px;flex:none}
+.note{font-size:15px;color:#6b4a50}
+.warn{background:#fff1c9;border-radius:14px;padding:10px 14px;margin:10px 0}
+ul.tips{padding-inline-start:20px;margin:6px 0}ul.tips li{margin:6px 0}
+/* live */
+#live{position:relative;border-radius:22px;overflow:hidden;background:#1a0509;color:#fff;padding:14px;min-height:70vh}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.55;display:none}
+#live>*:not(#cam){position:relative}
+.bignote{text-align:center;font-family:"Secular One";font-size:64px;line-height:1;margin:6px 0}
+.bignote small{display:block;font:500 17px Rubik;opacity:.85}
+.needle{position:relative;height:30px;background:linear-gradient(90deg,var(--off),var(--mid) 30%,var(--ok) 42%,var(--ok) 58%,var(--mid) 70%,var(--off));border-radius:99px;margin:6px 0 4px}
+.needle i{position:absolute;top:-6px;width:8px;height:42px;background:#fff;border-radius:4px;left:50%;transform:translateX(-50%);transition:left .08s}
+.nlab{display:flex;justify-content:space-between;font-size:15px;opacity:.9}
+canvas{display:block;width:100%}
+#pc{height:190px;background:#0006;border-radius:14px;margin:8px 0}
+.vol{display:flex;align-items:center;gap:10px;margin:8px 0}
+.vbar{flex:1;height:26px;background:#0007;border-radius:99px;position:relative;overflow:hidden}
+.vbar i{position:absolute;inset-block:0;right:0;width:0;background:linear-gradient(270deg,var(--weak),var(--ok));border-radius:99px;transition:width .06s}
+.vbar b{position:absolute;inset-block:0;width:3px;background:var(--gold)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--deep);font:700 22px Rubik;padding:12px 22px;border-radius:99px;box-shadow:0 6px 20px #0006;display:none;z-index:9;white-space:nowrap;max-width:94vw}
+#move{background:#ffffff22;border-radius:14px;padding:10px 12px;margin:8px 0;display:none}
+#lyr{background:#0008;border-radius:14px;padding:10px 14px;max-height:30vh;overflow:auto;font-size:22px;line-height:1.6;white-space:pre-wrap;display:none}
+.timer{text-align:center;font-size:18px;opacity:.9}
+.cd{position:fixed;inset:0;background:#000a;color:#fff;display:none;align-items:center;justify-content:center;font:120px "Secular One";z-index:8}
+/* report */
+.score{text-align:center}
+.score .num{font:72px "Secular One";color:var(--red);line-height:1}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.bars div{background:#fff;border-radius:16px;padding:10px;text-align:center}
+.bars b{font:34px "Secular One";display:block}
+#tl{height:110px;border-radius:12px;background:#f3ebe4;cursor:pointer;touch-action:manipulation}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:15px;margin-top:6px}
+.leg span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);margin-inline-end:5px;vertical-align:-2px}
+.mom{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;border:0;width:100%;font:17px Rubik;text-align:start;cursor:pointer;color:var(--ink);min-height:52px}
+.mom b{font-size:20px;flex:none}
+.dot{width:16px;height:16px;border-radius:50%;flex:none}
+/* warmup */
+.exlist button{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:#fff;border:0;border-radius:16px;padding:14px;margin:8px 0;font:18px Rubik;color:var(--ink);cursor:pointer;min-height:64px}
+.exlist button b{font-size:30px}
+.exlist .done{background:#e5f7ec}
+#wm{height:300px;background:#1a0509;border-radius:18px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.steps span{background:#eee2d9;border-radius:10px;padding:4px 10px;font-size:16px}
+.steps .cur{background:var(--gold);font-weight:700}.steps .hit{background:#bfe9cf}.steps .miss{background:#f6c6c6}
+.hint{text-align:center;font:700 24px Rubik;min-height:36px;margin:6px 0}
+/* parts */
+.part{background:#fff;border-radius:16px;padding:12px 14px;margin:10px 0}
+.part h3{margin:0 0 4px;font-size:21px}
+.part .t{font-size:15px;color:#6b4a50}
+.prow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.prow .btn{margin:0}
+.sub{font-size:16px;color:#6b4a50;margin:2px 0}
+.daylist .chk{background:#fff;border-radius:14px;padding:10px 12px}
+.hist{height:90px}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-10px;color:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}.needle i,.vbar i{transition:none}}
+.wrap{position:relative;z-index:1}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="wrap">
+
+<!-- HOME -->
+<section class="scr on" id="home">
+  <div class="hero">
+    <div class="mic">🎤</div>
+    <h1 id="hi">היי, כוכבת!</h1>
+    <p>מתאמנות על All I Want for Christmas Is You</p>
+    <span class="count" id="cdays" style="display:none"></span>
+  </div>
+  <div class="card" id="namecard">
+    <label for="nm">איך קוראים לך?</label>
+    <input id="nm" placeholder="השם שלך">
+    <label for="sd">מתי ההופעה?</label>
+    <input id="sd" type="date">
+  </div>
+  <div class="menu">
+    <button data-go="warm"><b>🔥</b>חימום ופיתוח קול<small>קול חזק, יציב וגבוה</small></button>
+    <button data-go="parts"><b>🎧</b>השיר לפי חלקים<small>להקשיב ולתרגל כל חלק</small></button>
+    <button data-go="sing"><b>🎤</b>שירה מלאה<small>שרה ומקבלת דוח</small></button>
+    <button data-go="dance"><b>💃</b>ריקוד<small>תנועות לכל חלק + מראה</small></button>
+    <button data-go="tips"><b>⭐</b>איך שרים נכון<small>קול אחיד, גבוה וחזק</small></button>
+    <button data-go="lyrics"><b>📝</b>המילים שלי<small>להדביק את המילים</small></button>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>✅ האימון של היום</h3>
+    <div class="daylist" id="daylist"></div>
+  </div>
+  <div class="card" id="histcard" style="display:none">
+    <h3>📈 ההתקדמות שלי</h3>
+    <svg class="hist" id="hist" width="100%" viewBox="0 0 300 90" preserveAspectRatio="none"></svg>
+    <div class="note" id="histtxt"></div>
+  </div>
+</section>
+
+<!-- SONG FILE (shared) -->
+<template id="songtpl">
+  <div class="warn songbox">
+    <b>🎵 השיר:</b> <span class="songname">עוד לא נבחר</span><br>
+    <label class="btn sm sec" style="display:inline-block">📂 לבחור את קובץ השיר מהטלפון<input type="file" accept="audio/*" class="songfile" style="display:none"></label>
+    <div class="note">בוחרים פעם אחת. השיר נשמר רק בטלפון שלך.</div>
+  </div>
+</template>
+
+<!-- PARTS -->
+<section class="scr" id="parts">
+  <div class="top"><button class="back" data-go="home">→ חזרה</button><h2>🎧 השיר לפי חלקים</h2></div>
+  <div class="card">
+    <div class="slot"></div>
+    <p class="sub">הדרך הכי טובה ללמוד שיר: חלק אחד בכל פעם.</p>
+    <p class="sub">1. מקשיבים לחלק 3 פעמים 👂<br>2. מזמזמים ביחד עם השיר 🎶<br>3. שרים ומקבלים דוח 🎤<br>4. רק כשמגיעים ל-80 עוברים לחלק הבא ⭐</p>
+    <div class="chk"><input type="checkbox" id="slow"><label for="slow" style="margin:0">🐢 לנגן לאט (75%) כדי לשמוע כל צליל</label></div>
+    <div class="chk"><input type="checkbox" id="loop"><label for="loop" style="margin:0">🔁 לנגן את החלק שוב ושוב</label></div>
+    <div id="nowplay" class="warn" style="display:none"></div>
+  </div>
+  <div id="partlist"></div>
+  <div class="card">
+    <h3>⏱️ הזמנים לא מדויקים?</h3>
+    <p class="sub">הזמנים כאן הם בערך. אפשר לסמן אותם בדיוק: מנגנים את השיר ולוחצים בכל פעם שחלק חדש מתחיל.</p>
+    <button class="btn sec" id="markgo">🎯 לסמן את החלקים בעצמי</button>
+    <div id="markbox" style="display:none">
+      <button class="btn" id="marknext"></button>
+      <button class="btn sm sec" id="markundo">↩ ביטול הסימון האחרון</button>
+      <button class="btn sm stop" id="markstop">⏹ לעצור</button>
+    </div>
+    <button class="btn sm sec" id="markreset">איפוס לזמנים המקוריים</button>
+  </div>
+</section>
+
+<!-- SING SETUP -->
+<section class="scr" id="sing">
+  <div class="top"><button class="back" data-go="home">→ חזרה</button><h2 id="singtitle">🎤 שירה מלאה</h2></div>
+  <div class="card" id="setup">
+    <div class="slot"></div>
+    <div class="warn">🎧 <b>חשוב:</b> שירי עם אוזניות, כדי שהטלפון ישמע רק אותך ולא את השיר.</div>
+    <label for="key">הסולם של השיר</label>
+    <select id="key"></select>
+    <div class="note">בשיר המקורי: סול מז'ור. אם את שרה עם קריוקי בגובה אחר, אפשר לשנות.</div>
+    <div class="chk"><input type="checkbox" id="scaleon" checked><label for="scaleon" style="margin:0">לסמן צלילים שיוצאים מהסולם</label></div>
+    <div class="chk"><input type="checkbox" id="camon"><label for="camon" style="margin:0">📷 מראה: לראות את עצמי (לריקוד)</label></div>
+    <div class="chk"><input type="checkbox" id="lyron" checked><label for="lyron" style="margin:0">📝 להראות את המילים שלי</label></div>
+    <label for="svol">עוצמת השיר באוזניות</label>
+    <input type="range" id="svol" min="0" max="1" step="0.05" value="0.8">
+    <button class="btn" id="go">🎤 מתחילים!</button>
+  </div>
+  <div id="live" style="display:none">
+    <video id="cam" playsinline muted autoplay></video>
+    <div class="timer" id="tm">0:00</div>
+    <div class="bignote" id="bn">🎵<small>מחכה לקול שלך...</small></div>
+    <div class="needle"><i id="nd"></i></div>
+    <div class="nlab"><span>גבוה מדי</span><span>בדיוק ✓</span><span>נמוך מדי</span></div>
+    <canvas id="pc"></canvas>
+    <div class="vol"><span>💪</span><div class="vbar"><i id="vb"></i><b id="vr"></b></div></div>
+    <div id="move"></div>
+    <div id="lyr"></div>
+    <button class="btn stop" id="stop">⏹ סיימתי</button>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section class="scr" id="report">
+  <div class="top"><button class="back" data-go="home">→ חזרה</button><h2>📋 הדוח שלי</h2></div>
+  <div class="card score">
+    <div id="stars" style="font-size:40px"></div>
+    <div class="num" id="sc">0</div>
+    <div id="scmsg"></div>
+    <div class="bars">
+      <div><b id="sp">0%</b>שירה מדויקת 🎯</div>
+      <div><b id="sv">0%</b>קול חזק ואחיד 💪</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🗺️ איפה זה קרה?</h3>
+    <div class="note">לוחצים על מקום בפס ושומעים את עצמך שם. ההתחלה בצד ימין.</div>
+    <canvas id="tl"></canvas>
+    <div class="row note" style="justify-content:space-between"><span>▶ התחלה</span><span id="tlend">סוף</span></div>
+    <div class="leg">
+      <span style="--c:var(--ok)">מדויק</span><span style="--c:var(--mid)">כמעט</span><span style="--c:var(--off)">זיוף</span><span style="--c:var(--weak)">הקול נחלש</span><span style="--c:var(--sil)">שקט</span>
+    </div>
+    <div class="note">שורה עליונה: הצלילים. שורה תחתונה: העוצמה.</div>
+  </div>
+  <div class="card">
+    <h3>🎯 הרגעים לתרגל</h3>
+    <div id="moms"></div>
+  </div>
+  <div class="card">
+    <h3>💡 מה לעשות בפעם הבאה</h3>
+    <ul class="tips" id="advice"></ul>
+  </div>
+  <button class="btn" id="again">🔁 עוד פעם</button>
+  <button class="btn sec" id="playall">🎧 להקשיב לכל ההקלטה</button>
+  <button class="btn sec" data-go="home">→ חזרה לבית</button>
+</section>
+
+<!-- WARMUP -->
+<section class="scr" id="warm">
+  <div class="top"><button class="back" data-go="home">→ חזרה</button><h2>🔥 חימום ופיתוח קול</h2></div>
+  <div class="card">
+    <p class="sub">כל יום לפני השירה. 5 דקות. ככה הקול יוצא חזק ויציב.</p>
+    <p class="sub">🔊 שומעים צליל, ואז שרים אותו "אאא" עד שהכדור נכנס לפס הירוק.</p>
+    <div class="exlist" id="exlist"></div>
+  </div>
+</section>
+
+<section class="scr" id="ex">
+  <div class="top"><button class="back" id="exback">→ חזרה לחימום</button><h2 id="exname"></h2></div>
+  <div class="card">
+    <p class="sub" id="exdesc"></p>
+    <div class="steps" id="exsteps"></div>
+    <div class="hint" id="exhint"></div>
+    <canvas id="wm"></canvas>
+    <div class="row" style="justify-content:center">
+      <button class="btn sm sec" id="exhear">🔊 לשמוע שוב</button>
+      <button class="btn sm sec" id="exskip">⏭ לדלג</button>
+    </div>
+    <button class="btn" id="exstart">▶ מתחילים</button>
+  </div>
+</section>
+
+<!-- DANCE -->
+<section class="scr" id="dance">
+  <div class="top"><button class="back" data-go="home">→ חזרה</button><h2>💃 ריקוד</h2></div>
+  <div class="card">
+    <h3>⭐ חוק הזהב</h3>
+    <p class="sub">הקול קודם. הריקוד בא לעזור לשיר, לא להפריע לו.</p>
+    <ul class="tips">
+      <li>תנועה גדולה רק כשאין צליל ארוך או גבוה.</li>
+      <li>בצליל גבוה: עומדות יציב, רגליים ברוחב הכתפיים.</li>
+      <li>לא מתכופפות ולא מורידות את הראש כששרים.</li>
+      <li>המיקרופון תמיד באותו מרחק מהפה, גם כשזזים.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>🪜 4 שלבים ללמוד ריקוד עם שירה</h3>
+    <div class="daylist" id="dsteps"></div>
+  </div>
+  <div class="card">
+    <h3>🎬 התנועות לכל חלק</h3>
+    <div id="dmoves"></div>
+    <button class="btn" id="dmirror">📷 לתרגל מול המראה עם השיר</button>
+    <div class="note">המצלמה מראה אותך, והאפליקציה בודקת שהקול לא נחלש בזמן הריקוד. התנועה של כל חלק מופיעה על המסך.</div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section class="scr" id="tips">
+  <div class="top"><button class="back" data-go="home">→ חזרה</button><h2>⭐ איך שרים נכון</h2></div>
+  <div id="tipcards"></div>
+  <button class="btn sec" data-go="home">→ חזרה לבית</button>
+</section>
+
+<!-- LYRICS -->
+<section class="scr" id="lyrics">
+  <div class="top"><button class="back" data-go="home">→ חזרה</button><h2>📝 המילים שלי</h2></div>
+  <div class="card">
+    <p class="sub">מדביקים כאן את מילות השיר (אפשר להעתיק מגוגל). הן יופיעו על המסך בזמן השירה.</p>
+    <p class="sub">טיפ: כתבי ליד כל משפט <b>✓</b> במקום שנושמים בו.</p>
+    <textarea id="lt" placeholder="להדביק כאן את המילים..."></textarea>
+    <button class="btn" data-go="home">✓ שמרתי</button>
+  </div>
+</section>
+
+</div>
+<div id="toast"></div>
+<div class="cd" id="cd"></div>
+<audio id="song" preload="auto"></audio>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const KEY='shira-v1';
+let S={name:'אמילי',show:'',key:7,scale:true,lyrics:'',parts:null,hist:[],days:{},dsteps:{},warm:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayRec=()=>S.days[today()]||(S.days[today()]={});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const med=a=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
+const NN=['דו','דו#','רה','רה#','מי','פה','פה#','סול','סול#','לה','לה#','סי'];
+const NL=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const m2f=m=>440*2**((m-69)/12), f2m=f=>69+12*Math.log2(f/440);
+const nname=m=>NN[((m%12)+12)%12], nlet=m=>NL[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const P=m=>{const r=/^([A-G]#?)(\d)$/.exec(m);return NL.indexOf(r[1])+12*(+r[2]+1)};
+let toastT;
+function toast(t,ms=1600){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',ms)}
+
+/* snow */
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let h='';for(let i=0;i<22;i++)h+=`<i style="left:${Math.random()*100}%;font-size:${10+Math.random()*14}px;animation-duration:${8+Math.random()*10}s;animation-delay:${-Math.random()*15}s">❄</i>`;$('snow').innerHTML=h}
+
+/* ---------- song parts ---------- */
+const PARTS=[
+ {n:'פתיחה איטית',t:0,mv:'עומדת במקום, יד על הלב, היד השנייה נפתחת לאט לצד. רק מבט לקהל וחיוך. כל האוויר הולך לקול.',sing:'שקט ורך, אבל לא חלש. כל מילה ברורה עד הסוף.'},
+ {n:'כניסת הקצב + בית ראשון',t:52,mv:'צעד לצד והצמדה (סטפ-טאץ\') עם הקצב, נקישת אצבעות בצד. הכתפיים זזות קצת.',sing:'מתחילים לשיר חזק מהמילה הראשונה. קול 7 מתוך 10.'},
+ {n:'פזמון ראשון',t:95,mv:'צעד קדימה, יד פתוחה לקהל. במילה האחרונה של הפזמון: מצביעה על הקהל בחיוך.',sing:'הכי חזק בשיר. נושמים עמוק לפני שהפזמון מתחיל.'},
+ {n:'בית שני',t:122,mv:'שוב סטפ-טאץ\', הפעם לצד השני. היד החופשית מציירת את מה ששרים.',sing:'לשמור על אותה עוצמה כמו בבית הראשון. לא נחים כאן.'},
+ {n:'פזמון שני',t:150,mv:'כמו הפזמון הראשון. ידיים רועדות ליד הפנים (ג\'אז הנדס) במילה חשובה.',sing:'הצלילים הגבוהים: עומדות יציב, לא מרימות את הסנטר.'},
+ {n:'גשר',t:176,mv:'מחיאות כפיים מעל הראש להזמין את הקהל. חצי סיבוב לאט, רק כשאין צליל ארוך.',sing:'כאן קל להיחלש. לחשוב "לזרוק את הקול לקיר האחורי".'},
+ {n:'פזמון אחרון וסיום',t:200,mv:'אותן תנועות, יותר גדולות. בצליל האחרון: רגליים יציבות, יד נפתחת לאט למעלה, מחזיקות עד הסוף, ואז קידה.',sing:'הצליל האחרון ארוך וחזק עד הסוף. נושמים גדול לפניו.'}
+];
+const parts=()=>PARTS.map((p,i)=>({...p,t:(S.parts&&S.parts[i]!=null)?S.parts[i]:p.t}));
+const partEnd=i=>{const ps=parts();return i<ps.length-1?ps[i+1].t:(song.duration||ps[i].t+45)};
+
+/* ---------- song file (IndexedDB) ---------- */
+const song=$('song');
+let songOk=false,songName='';
+function idb(){return new Promise((r,j)=>{const q=indexedDB.open('shira',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})}
+async function putSong(b,n){try{const d=await idb();d.transaction('f','readwrite').objectStore('f').put({b,n},'song')}catch(e){}}
+async function getSong(){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('f').objectStore('f').get('song');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+function setSong(b,n){song.src=URL.createObjectURL(b);songOk=true;songName=n;document.querySelectorAll('.songname').forEach(e=>e.textContent='✓ '+n);song.addEventListener('loadedmetadata',renderParts,{once:true})}
+document.querySelectorAll('.slot').forEach(s=>s.appendChild($('songtpl').content.cloneNode(true)));
+document.querySelectorAll('.songfile').forEach(inp=>inp.addEventListener('change',()=>{const f=inp.files[0];if(!f)return;setSong(f,f.name);putSong(f,f.name);toast('🎵 השיר נשמר!')}));
+getSong().then(x=>{if(x&&x.b)setSong(x.b,x.n)});
+
+/* ---------- navigation ---------- */
+const screens=['home','parts','sing','report','warm','ex','dance','tips','lyrics'];
+function go(id){if(!screens.includes(id))id='home';stopAll();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);if(id==='home')renderHome();if(id==='warm')renderWarm();if(id==='parts')renderParts();if(id==='sing'&&!singRange)setSingMode(null)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){const id=b.dataset.go;if(id==='sing')singRange=null;if(location.hash==='#'+id)go(id);else location.hash=id}});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* ---------- home ---------- */
+$('nm').value=S.name;$('sd').value=S.show;
+$('nm').addEventListener('input',()=>{S.name=$('nm').value.trim();save();renderHome()});
+$('sd').addEventListener('input',()=>{S.show=$('sd').value;save();renderHome()});
+function renderHome(){
+  $('hi').textContent=S.name?`היי ${S.name}! מוכנה להופעה?`:'היי, כוכבת! מוכנה להופעה?';
+  if(S.show){const d=Math.round((new Date(S.show+'T00:00')-new Date(today()+'T00:00'))/864e5);$('cdays').style.display='inline-block';$('cdays').textContent=d>1?`🎄 עוד ${d} ימים להופעה`:d===1?'🎄 ההופעה מחר!':d===0?'🌟 היום ההופעה! בהצלחה!':'🌟 ההופעה עברה. כל הכבוד!'}else $('cdays').style.display='none';
+  const r=dayRec();
+  const items=[['warm','🔥 חימום',!!r.warm],['parts','🎧 תרגול חלק אחד לפחות',!!r.part],['sing','🎤 שירה מלאה פעמיים'+(r.sing?` (${Math.min(r.sing,2)}/2)`:''),(r.sing||0)>=2],['listen','👂 הקשבתי להקלטה שלי',!!r.listen],['dance','💃 ריקוד (בלי שירה או עם)',!!r.dance]];
+  $('daylist').innerHTML=items.map(([k,t,v])=>`<div class="chk"><input type="checkbox" id="d_${k}" ${v?'checked':''}><label for="d_${k}" style="margin:0">${t}</label></div>`).join('');
+  items.forEach(([k])=>$('d_'+k).addEventListener('change',e=>{const r=dayRec();if(k==='sing')r.sing=e.target.checked?2:0;else r[k]=e.target.checked;save();renderHome()}));
+  const h=S.hist.slice(-12);
+  $('histcard').style.display=h.length?'block':'none';
+  if(h.length){const W=300,H=90,x=i=>h.length<2?W/2:W-10-(i*(W-20)/(h.length-1)),y=v=>H-8-(v/100)*(H-16);
+    $('hist').innerHTML=`<line x1="0" x2="${W}" y1="${y(80)}" y2="${y(80)}" stroke="#e9a800" stroke-dasharray="4 4"/><polyline fill="none" stroke="#9e1030" stroke-width="3" points="${h.map((p,i)=>x(i)+','+y(p.s)).join(' ')}"/>`+h.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.s)}" r="4" fill="#9e1030"/>`).join('');
+    $('histtxt').textContent=`הציון האחרון: ${h[h.length-1].s}. הקו הצהוב = 80, היעד להופעה. (מימין = הכי ישן)`}
+}
+
+/* ---------- audio engine ---------- */
+let ac,stream,src,proc,sink,onFrame=null,rec=[],recOn=false,muteUntil=0,noiseDb=-75,sr=48000,ds=3;
+const dbuf=new Float32Array(1100);
+function yin(x){
+  const W=1024,tmin=Math.floor(sr/1150),tmax=Math.min(1023,Math.floor(sr/75));let run=0;dbuf[0]=1;
+  for(let t=1;t<=tmax;t++){let s=0;for(let i=0;i<W;i++){const v=x[i]-x[i+t];s+=v*v}run+=s;dbuf[t]=run?s*t/run:1}
+  let tau=-1;for(let t=tmin;t<tmax;t++){if(dbuf[t]<0.15){while(t+1<tmax&&dbuf[t+1]<dbuf[t])t++;tau=t;break}}
+  if(tau<2)return 0;
+  const a=dbuf[tau-1],b=dbuf[tau],c=dbuf[tau+1],den=a+c-2*b,sh=den?(a-c)/(2*den):0;
+  return sr/(tau+sh);
+}
+async function ensureAC(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();sr=ac.sampleRate;ds=Math.max(1,Math.round(sr/16000))}if(ac.state!=='running')await ac.resume()}
+async function micStart(){
+  await ensureAC();
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  src=ac.createMediaStreamSource(stream);proc=ac.createScriptProcessor(2048,1,1);sink=ac.createGain();sink.gain.value=0;
+  src.connect(proc);proc.connect(sink);sink.connect(ac.destination);
+  const fh=[];
+  proc.onaudioprocess=e=>{
+    const x=e.inputBuffer.getChannelData(0);let s=0;for(let i=0;i<x.length;i++)s+=x[i]*x[i];
+    const db=10*Math.log10(s/x.length+1e-12);
+    if(recOn){const n=Math.floor(x.length/ds),o=new Float32Array(n);for(let i=0;i<n;i++){let a=0;for(let k=0;k<ds;k++)a+=x[i*ds+k];o[i]=a/ds}rec.push(o)}
+    let f=0;const muted=ac.currentTime<muteUntil;
+    if(!muted&&db>Math.max(noiseDb+10,-58)){f=yin(x);if(f<70||f>1200)f=0}
+    if(f){fh.push(f);if(fh.length>3)fh.shift();f=med(fh)}else fh.length=0;
+    onFrame&&onFrame({db,f,muted,dt:x.length/sr});
+  };
+}
+function micStop(){try{proc&&(proc.onaudioprocess=null,proc.disconnect());src&&src.disconnect();stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null;onFrame=null}
+let camStream=null;
+async function camStart(){try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});$('cam').srcObject=camStream;$('cam').style.display='block'}catch(e){toast('📷 המצלמה לא נפתחה')}}
+function camStop(){camStream&&camStream.getTracks().forEach(t=>t.stop());camStream=null;$('cam').style.display='none'}
+function tone(m,dur=1.3){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type='triangle';o2.type='sine';o.frequency.value=m2f(m);o2.frequency.value=m2f(m)*2;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.3,n+.04);g.gain.setValueAtTime(.3,n+dur-.25);g.gain.linearRampToValueAtTime(0,n+dur);
+  const g2=ac.createGain();g2.gain.value=.15;o.connect(g);o2.connect(g2).connect(g);g.connect(ac.destination);o.start(n);o2.start(n);o.stop(n+dur);o2.stop(n+dur);muteUntil=n+dur+.35}
+function chime(){if(!ac)return;[84,88,91].forEach((m,i)=>{const n=ac.currentTime+i*.09,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=m2f(m);g.gain.setValueAtTime(.18,n);g.gain.exponentialRampToValueAtTime(.001,n+.35);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.36)});muteUntil=ac.currentTime+.6}
+async function calibrate(){const a=[];onFrame=fr=>a.push(fr.db);await new Promise(r=>setTimeout(r,700));onFrame=null;if(a.length)noiseDb=Math.min(-40,med(a))}
+let playSrc=null;
+function playRec(t0,t1){if(!rec.length||!ac)return;if(playSrc)try{playSrc.stop()}catch(e){}
+  const rate=sr/ds,per=rec[0].length,a=Math.max(0,Math.floor(t0*rate/per)),b=Math.min(rec.length,Math.ceil(t1*rate/per));if(b<=a)return;
+  const buf=ac.createBuffer(1,(b-a)*per,rate),ch=buf.getChannelData(0);for(let i=a;i<b;i++)ch.set(rec[i],(i-a)*per);
+  playSrc=ac.createBufferSource();playSrc.buffer=buf;playSrc.connect(ac.destination);playSrc.start();const r=dayRec();if(!r.listen){r.listen=true;save()}}
+function stopAll(){if(singing)finishSing(false);if(exRun)exStop();stopPart();if(marking)markEnd();if(playSrc)try{playSrc.stop()}catch(e){}}
+
+/* ---------- key ---------- */
+$('key').innerHTML=NN.map((n,i)=>`<option value="${i}">${n} מז'ור (${NL[i]})${i===7?' - המקור':''}</option>`).join('');
+$('key').value=S.key;$('scaleon').checked=S.scale!==false;
+$('key').addEventListener('change',()=>{S.key=+$('key').value;save()});
+$('scaleon').addEventListener('change',()=>{S.scale=$('scaleon').checked;save()});
+const scaleSet=()=>new Set([0,2,4,5,7,9,11].map(x=>(x+S.key)%12));
+
+/* ---------- parts screen ---------- */
+let partPlay=null;
+function renderParts(){
+  const ps=parts();
+  $('partlist').innerHTML=ps.map((p,i)=>`<div class="part"><h3>${i+1}. ${esc(p.n)}</h3><div class="t">⏱️ ${fmt(p.t)} עד ${fmt(partEnd(i))}${S.partScore&&S.partScore[i]!=null?` · הציון שלי: <b>${S.partScore[i]}</b>${S.partScore[i]>=80?' ⭐':''}`:''}</div><div class="sub">🎤 ${esc(p.sing)}</div><div class="prow"><button class="btn sm sec" data-pl="${i}">▶ להקשיב</button><button class="btn sm" data-pt="${i}">🎤 לתרגל את החלק</button></div></div>`).join('');
+}
+$('partlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(!songOk){toast('📂 קודם לבחור את קובץ השיר למעלה');return}
+  if(b.dataset.pl!=null)playPart(+b.dataset.pl);
+  if(b.dataset.pt!=null){singRange={i:+b.dataset.pt};location.hash='sing'}});
+function playPart(i){stopPart();const a=parts()[i].t,b=partEnd(i);song.playbackRate=$('slow').checked?0.75:1;try{song.preservesPitch=true}catch(e){}song.volume=+$('svol').value;song.currentTime=a;song.play().catch(()=>{});
+  $('nowplay').style.display='block';$('nowplay').innerHTML=`🎧 מנגן: <b>${esc(parts()[i].n)}</b> <button class="btn sm stop" id="pstop">⏹ עצירה</button>`;$('pstop').onclick=stopPart;
+  partPlay=setInterval(()=>{if(song.currentTime>=b){if($('loop').checked){song.currentTime=a}else stopPart()}},100);const r=dayRec();r.part=true;save()}
+function stopPart(){if(partPlay){clearInterval(partPlay);partPlay=null}if(!singing&&!marking){song.pause();song.playbackRate=1}$('nowplay').style.display='none'}
+/* marking */
+let marking=false,marks=[];
+$('markgo').addEventListener('click',()=>{if(!songOk){toast('📂 קודם לבחור את קובץ השיר');return}stopPart();marking=true;marks=[0];song.playbackRate=1;song.currentTime=0;song.volume=+$('svol').value;song.play().catch(()=>{});$('markbox').style.display='block';$('markgo').style.display='none';markLabel()});
+function markLabel(){$('marknext').textContent=marks.length<PARTS.length?`👆 עכשיו מתחיל: ${PARTS[marks.length].n}`:'✓ סיימנו! לשמור'}
+$('marknext').addEventListener('click',()=>{if(marks.length<PARTS.length){marks.push(Math.round(song.currentTime*10)/10);markLabel();if(marks.length===PARTS.length){S.parts=marks.slice();save();toast('✓ הזמנים נשמרו');markEnd()}}});
+$('markundo').addEventListener('click',()=>{if(marks.length>1){marks.pop();markLabel()}});
+$('markstop').addEventListener('click',()=>{if(marks.length>1){S.parts=PARTS.map((p,i)=>marks[i]!=null?marks[i]:p.t);save();toast('✓ נשמר מה שסומן')}markEnd()});
+function markEnd(){marking=false;song.pause();$('markbox').style.display='none';$('markgo').style.display='block';renderParts()}
+$('markreset').addEventListener('click',()=>{S.parts=null;save();renderParts();toast('הזמנים חזרו למקור')});
+
+/* ---------- sing ---------- */
+let singing=false,frames=[],singRange=null,curRange=null,liveRef=0,weakT=0,lastTip=0,camMode=false;
+function setSingMode(r){$('singtitle').textContent=r?`🎤 חלק ${r.i+1}: ${parts()[r.i].n}`:'🎤 שירה מלאה'}
+$('dmirror').addEventListener('click',()=>{singRange=null;$('camon').checked=true;location.hash='sing'});
+$('go').addEventListener('click',startSing);
+$('stop').addEventListener('click',()=>finishSing(true));
+async function startSing(){
+  curRange=singRange?{i:singRange.i,a:parts()[singRange.i].t,b:partEnd(singRange.i)}:null;
+  try{await micStart()}catch(e){toast('🎤 צריך לאשר את המיקרופון',3000);return}
+  if($('camon').checked)await camStart();
+  $('setup').style.display='none';$('live').style.display='block';
+  const L=$('lyron').checked&&S.lyrics.trim();$('lyr').style.display=L?'block':'none';$('lyr').textContent=S.lyrics;
+  await calibrate();
+  const cd=$('cd');cd.style.display='flex';for(const n of['3','2','1']){cd.textContent=n;await new Promise(r=>setTimeout(r,800))}cd.style.display='none';
+  frames=[];rec=[];recOn=true;singing=true;liveRef=0;weakT=0;
+  if(songOk){song.playbackRate=1;song.volume=+$('svol').value;song.currentTime=curRange?curRange.a:0;song.play().catch(()=>{})}
+  let t=0;
+  onFrame=fr=>{t+=fr.dt;frames.push({t,db:fr.db,f:fr.f});
+    if(fr.f){liveRef=liveRef?liveRef*.985+fr.db*.015:fr.db;if(fr.db<liveRef-9)weakT+=fr.dt;else weakT=0;
+      if(weakT>.5&&t-lastTip>3){lastTip=t;toast('💪 קול חזק! עד סוף המילה')}}else weakT=0;
+    if(curRange&&songOk&&song.currentTime>=curRange.b)setTimeout(()=>finishSing(true),0);
+  };
+  draw();
+}
+function draw(){
+  if(!singing)return;requestAnimationFrame(draw);
+  const fr=frames[frames.length-1],t=fr?fr.t:0;$('tm').textContent=fmt(songOk?song.currentTime:t)+(curRange?' / '+fmt(curRange.b):'');
+  if(fr&&fr.f){const m=f2m(fr.f),n=Math.round(m),c=(m-n)*100,ok=Math.abs(c)<=20,inS=scaleSet().has(((n%12)+12)%12);
+    $('bn').innerHTML=`${nname(n)}<small>${nlet(n)} · ${!inS&&S.scale?'מחוץ לסולם':ok?'בדיוק! ✓':c<0?'קצת נמוך':'קצת גבוה'}</small>`;
+    $('bn').style.color=!inS&&S.scale?'#ff8a8a':ok?'#7dffb0':Math.abs(c)<35?'#ffd666':'#ff8a8a';
+    $('nd').style.left=(50-Math.max(-50,Math.min(50,c)))+'%'}
+  const vb=fr?Math.max(0,Math.min(100,(fr.db+60)*2.2)):0;$('vb').style.width=vb+'%';$('vr').style.right=Math.max(0,Math.min(100,(liveRef-9+60)*2.2))+'%';
+  if(fr&&fr.f&&fr.db<liveRef-9)$('vb').style.filter='hue-rotate(60deg)';else $('vb').style.filter='';
+  // pitch canvas: newest at left, history to the right
+  const cv=$('pc'),W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const vis=frames.filter(x=>x.t>t-6&&x.f).map(x=>f2m(x.f));const cen=vis.length?med(vis):67,lo=cen-8,hi=cen+8,Y=m=>H-(m-lo)/(hi-lo)*H;
+  const sc=scaleSet();g.font='12px Rubik';g.textAlign='right';
+  for(let m=Math.ceil(lo);m<=hi;m++){if(!sc.has(((m%12)+12)%12))continue;g.strokeStyle='#ffffff30';g.beginPath();g.moveTo(0,Y(m));g.lineTo(W,Y(m));g.stroke();g.fillStyle='#ffffffa0';g.fillText(nname(m),W-4,Y(m)-3)}
+  for(const x of frames){if(x.t<t-6||!x.f)continue;const m=f2m(x.f),n=Math.round(m),c=Math.abs(m-n)*100,px=30+(t-x.t)/6*(W-60);
+    g.fillStyle=(S.scale&&!sc.has(((n%12)+12)%12))||c>35?'#ff6b6b':c>20?'#ffd34d':'#5dffa0';g.beginPath();g.arc(px,Y(m),x===fr?7:3.2,0,7);g.fill()}
+  // current move
+  if(songOk){const st=song.currentTime,ps=parts();let k=0;ps.forEach((p,i)=>{if(st>=p.t)k=i});$('move').style.display=$('camon').checked||curRange?'block':'none';$('move').innerHTML=`<b>${esc(ps[k].n)}</b><br>💃 ${esc(ps[k].mv)}`}
+}
+function finishSing(show){
+  if(!singing)return;singing=false;recOn=false;micStop();camStop();if(songOk)song.pause();
+  $('setup').style.display='block';$('live').style.display='none';$('toast').style.display='none';
+  if(show){const r=dayRec();if(curRange)r.part=true;else r.sing=(r.sing||0)+1;if($('camon').checked)r.dance=true;save();report()}
+}
+
+/* ---------- report ---------- */
+let wins=[],durT=0,offT=0;
+function report(){
+  const vo=frames.filter(x=>x.f);durT=frames.length?frames[frames.length-1].t:0;offT=curRange?curRange.a:0;
+  if(vo.length<15){toast('לא שמעתי מספיק שירה. נסי שוב, קרוב יותר לטלפון 🎤',3500);return}
+  location.hash='report';
+  const ref=med(vo.map(x=>x.db)),sc=scaleSet(),Wd=.4;wins=[];
+  for(let a=0;a<durT;a+=Wd){const fs=frames.filter(x=>x.t>=a&&x.t<a+Wd),v=fs.filter(x=>x.f);
+    if(!fs.length||v.length<fs.length*.4){wins.push({t:a,s:0});continue}
+    const m=med(v.map(x=>f2m(x.f))),n=Math.round(m),c=(m-n)*100,ins=sc.has(((n%12)+12)%12);
+    wins.push({t:a,s:1,n,c,db:med(v.map(x=>x.db)),p:S.scale&&!ins?'out':Math.abs(c)>35?'off':Math.abs(c)>20?'mid':'ok'})}
+  wins.forEach((w,i)=>{if(w.s&&wins[i+1]&&wins[i+1].s&&w.db<ref-9)w.weak=true});
+  const v=wins.filter(w=>w.s),ok=v.filter(w=>w.p==='ok').length,mid=v.filter(w=>w.p==='mid').length,wk=v.filter(w=>w.weak).length;
+  const pS=Math.round(100*(ok+.5*mid)/v.length),vS=Math.round(100*(1-wk/v.length)),s=Math.round(.6*pS+.4*vS);
+  $('sc').textContent=s;$('sp').textContent=pS+'%';$('sv').textContent=vS+'%';
+  $('stars').textContent=s>=90?'⭐⭐⭐':s>=75?'⭐⭐':'⭐';
+  const nm=S.name?S.name+', ':'';
+  $('scmsg').textContent=s>=90?nm+'וואו! זה כבר נשמע כמו הופעה! 🌟':s>=75?nm+'יפה מאוד! עוד קצת תרגול על הרגעים למטה.':nm+'התחלה טובה! בואי נתרגל את הרגעים למטה, אחד אחד.';
+  S.hist.push({d:today(),s,p:pS,v:vS,part:curRange?curRange.i:null});if(S.hist.length>60)S.hist.shift();
+  if(curRange){S.partScore=S.partScore||{};S.partScore[curRange.i]=Math.max(S.partScore[curRange.i]||0,s)}save();
+  drawTL();
+  // moments
+  const ms=[];let cur=null;
+  wins.forEach(w=>{const k=!w.s?null:w.p==='out'?'out':w.p==='off'?(w.c<0?'flat':'sharp'):w.weak?'weak':null;
+    if(k&&cur&&cur.k===k&&w.t-cur.e<.9){cur.e=w.t+Wd;cur.ns.push(w.n)}else if(k){cur={k,a:w.t,e:w.t+Wd,ns:[w.n]};ms.push(cur)}});
+  const LB={flat:'נמוך מדי (שטוח) ⬇',sharp:'גבוה מדי ⬆',out:'צליל מחוץ לסולם 🎯',weak:'הקול נחלש 💪'},CL={flat:'var(--off)',sharp:'var(--off)',out:'var(--off)',weak:'var(--weak)'};
+  const top=ms.filter(m=>m.e-m.a>=.8).sort((a,b)=>(b.e-b.a)-(a.e-a.a)).slice(0,6).sort((a,b)=>a.a-b.a);
+  $('moms').innerHTML=top.length?top.map((m,i)=>`<button class="mom" data-m="${i}"><span class="dot" style="background:${CL[m.k]}"></span><b>▶ ${fmt(m.a+offT)}</b><span>${LB[m.k]} · סביב ${nname(med(m.ns))}</span></button>`).join(''):'<p>🌟 אין רגעים בעייתיים ארוכים. מעולה!</p>';
+  $('moms').onclick=e=>{const b=e.target.closest('[data-m]');if(b){const m=top[+b.dataset.m];playRec(Math.max(0,m.a-1.5),m.e+1.5)}};
+  // advice
+  const ad=[],cs=v.filter(w=>w.p!=='out').map(w=>w.c),avg=cs.reduce((a,b)=>a+b,0)/(cs.length||1);
+  const hiN=[...v].sort((a,b)=>b.n-a.n).slice(0,Math.max(3,v.length/4|0)),hiC=hiN.reduce((a,w)=>a+w.c,0)/hiN.length;
+  if(avg<-10)ad.push('את נוטה לשיר קצת נמוך מדי. לפני כל משפט: לשמוע את הצליל בראש, ולחשוב "למעלה" עם חיוך קטן.');
+  if(avg>10)ad.push('את נוטה לשיר קצת גבוה מדי. להירגע, פחות לדחוף, ולהקשיב לשיר באוזניות.');
+  if(hiC<-12)ad.push('בצלילים הגבוהים את מגיעה קצת מתחת. זה קורה כשחוסכים אוויר. לנשום עמוק לפני, ולחשוב שהצליל "נופל" מלמעלה, לא מטפסים אליו.');
+  let ph=0,fade=0;for(let i=0;i<wins.length;i++){if(wins[i].s&&(!wins[i-1]||!wins[i-1].s)){let j=i;while(wins[j+1]&&wins[j+1].s)j++;if(j-i>=3){ph++;const pm=med(wins.slice(i,j+1).map(w=>w.db));if(wins[j].db<pm-8)fade++}i=j}}
+  if(fade>=2)ad.push(`${fade} מתוך ${ph} משפטים נגמרו חלש. החוק: שרים עד סוף המילה האחרונה, ורק אז נושמים.`);
+  if(wk/v.length>.12)ad.push('היו כמה מקומות שהקול נחלש באמצע. סמני אותם במילים, ותרגלי רק אותם 3 פעמים בקול 8 מתוך 10.');
+  if(ms.some(m=>m.k==='out'))ad.push('היו צלילים מחוץ לסולם. לחצי עליהם למעלה, תקשיבי, ואז תקשיבי לאותו מקום בשיר המקורי.');
+  if(!ad.length)ad.push('נשמע מצוין! עכשיו לתרגל את זה עם הריקוד, מול המראה.');
+  if(curRange)ad.push(s>=80?'⭐ עברת את החלק הזה! אפשר להמשיך לחלק הבא.':'עוד פעם את אותו חלק. כשמגיעים ל-80 עוברים לחלק הבא.');
+  $('advice').innerHTML=ad.map(a=>`<li>${esc(a)}</li>`).join('');
+  $('tlend').textContent='סוף · '+fmt(durT+offT);
+}
+function drawTL(){const cv=$('tl'),W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const C={ok:'#1fa25a',mid:'#e9a800',off:'#e23b3b',out:'#e23b3b'},n=wins.length,bw=W/n;
+  wins.forEach((w,i)=>{const x=W-(i+1)*bw;g.fillStyle=w.s?C[w.p]:'#d9cfc6';g.fillRect(x,8,bw+.5,H/2-14);g.fillStyle=!w.s?'#d9cfc6':w.weak?'#8b5cf6':'#1fa25a';g.fillRect(x,H/2+4,bw+.5,H/2-14)})}
+$('tl').addEventListener('click',e=>{if(!wins.length)return;const r=$('tl').getBoundingClientRect(),fr=(r.right-e.clientX)/r.width,t=fr*durT;playRec(Math.max(0,t-1.5),t+2.5);toast('🎧 '+fmt(t+offT))});
+$('again').addEventListener('click',()=>{location.hash='sing'});
+$('playall').addEventListener('click',()=>playRec(0,durT));
+addEventListener('resize',()=>{if($('report').classList.contains('on')&&wins.length)drawTL()});
+
+/* ---------- warmup ---------- */
+const EX=[
+ {id:'air',b:'🌬️',n:'נשימה: ססס ארוך',d:'נושמים מהבטן (הבטן יוצאת החוצה), ואז "ססססס" ארוך ואחיד 12 שניות. הפס צריך להישאר יציב, לא להתחזק ולא להיחלש.',type:'air'},
+ {id:'long',b:'🎵',n:'צלילים ארוכים',d:'שומעים צליל ושרים "אאא" ארוך. מחזיקים 2 שניות בפס הירוק.',notes:['G4','B4','D5'],hold:2},
+ {id:'up',b:'🪜',n:'סולם עולה ויורד',d:'צליל אחרי צליל, כמו מדרגות. כל צליל שנייה בפס הירוק.',notes:['G4','A4','B4','C5','D5','C5','B4','A4','G4'],hold:.8},
+ {id:'jump',b:'🚀',n:'קפיצות לגבוה',d:'כמו בפזמון: קופצים מצליל נמוך לגבוה. בגבוה לא מרימים את הסנטר, ונותנים יותר אוויר.',notes:['G4','D5','B4','E5','G4','D5'],hold:1},
+ {id:'strong',b:'💪',n:'חזק עד הסוף',d:'מחזיקים צליל 3 שניות בלי שהקול נחלש בסוף. אם הקול נחלש, מתחילים את הצליל מחדש.',notes:['D5','B4','G4'],hold:3,steady:true},
+ {id:'hum',cat:1,b:'🐝',n:'זמזום "מממ"',d:'שפתיים סגורות, שיניים לא נוגעות. "מממ" על כל צליל, עד שמרגישים דגדוג בשפתיים ובאף. זה מה שנותן לקול צלצול חזק בלי מאמץ.',notes:['G4','A4','B4','A4','G4','B4','D5'],hold:1.5},
+ {id:'trill',cat:1,b:'🏍️',n:'שפתיים רוטטות "ברררר"',d:'שפתיים רפויות, מוציאים אוויר כמו אופנוע "ברררר" ושרים את הצליל. אם השפתיים נעצרות, שמים אצבע על כל לחי. התרגיל הכי טוב לצלילים גבוהים בלי לחץ בגרון.',notes:['G4','B4','D5','E5','D5','B4','G4'],hold:1},
+ {id:'stac',cat:1,b:'🥁',n:'"הא! הא!" מהבטן',d:'צלילים קצרים: "הא! הא! הא!". יד על הבטן: בכל "הא" הבטן קופצת פנימה. ככה בונים את השריר שמחזיק את הקול חזק.',notes:['G4','B4','D5','B4','G4','D5','G4'],hold:.35},
+ {id:'arp',cat:1,b:'🌈',n:'קשת "יה-יה-יה"',d:'"יה" על כל צליל, פה פתוח לגובה. עולים בקשת ויורדים. בצליל הגבוה הראש ישר, לא מרימים סנטר.',notes:['G4','B4','D5','G5','D5','B4','G4'],hold:.7},
+ {id:'five',cat:1,b:'🧗',n:'5 צלילים, כל פעם יותר גבוה',d:'"מי-מה-מא-מו-מו" על 5 צלילים, ואז שוב טון אחד יותר גבוה. אם הגבוה קשה: לא דוחפים, שרים רך יותר.',notes:['G4','A4','B4','C5','D5','C5','B4','A4','G4','A4','B4','C#5','D5','E5','D5','C#5','B4','A4'],hold:.6},
+ {id:'vow',cat:1,b:'👄',n:'אותו צליל, כל התנועות',d:'צליל אחד ארוך ומחליפים: "אָ-אֶ-אִי-אוֹ-אוּ" בלי שהקול זז או נחלש. ככה כל מילה בשיר יוצאת באותה עוצמה.',notes:['B4','D5'],hold:5,steady:true}
+];
+const off=()=>{let o=((S.key-7)%12+12)%12;return o>4?o-12:o};
+function renderWarm(){const w=S.warm[today()]||{};$('exlist').innerHTML=EX.map((e,i)=>(i===0?'<h3>🔥 חימום יומי (5 דקות)</h3>':e.cat&&!EX[i-1].cat?'<h3 style="margin-top:18px">🎙️ פיתוח קול (10 דקות)</h3><p class="sub">כל יום 3-4 תרגילים. הקול נהיה חזק וגבוה יותר מיום ליום.</p>':'')+`<button data-ex="${i}" class="${w[e.id]?'done':''}"><b>${e.b}</b><span><b style="font-size:19px">${i+1}. ${e.n}</b><br><span class="note">${w[e.id]?'✓ נעשה היום':''}</span></span></button>`).join('')}
+$('exlist').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b)openEx(+b.dataset.ex)});
+let exRun=false,EXc=null,exI=0,held=0,res=[],gap=0,lastF=0,lastDiff=0,exT=0,airV=[],noteStart=0,steadyRef=null;
+function openEx(i){EXc=EX[i];$('exname').textContent=EXc.b+' '+EXc.n;$('exdesc').textContent=EXc.d;exI=0;res=[];$('exhint').textContent='';$('exstart').style.display='block';$('exhear').style.display=EXc.notes?'inline-block':'none';$('exskip').style.display=EXc.notes?'inline-block':'none';stepsUI();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='ex'));scrollTo(0,0);drawWM(null)}
+$('exback').addEventListener('click',()=>{exStop();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='warm'));renderWarm()});
+const tgt=()=>P(EXc.notes[exI])+off();
+function stepsUI(){if(!EXc.notes){$('exsteps').innerHTML='';return}$('exsteps').innerHTML=EXc.notes.map((n,i)=>`<span class="${res[i]===true?'hit':res[i]===false?'miss':i===exI&&exRun?'cur':''}">${nname(P(n)+off())}</span>`).join('')}
+$('exstart').addEventListener('click',async()=>{try{await micStart()}catch(e){toast('🎤 צריך לאשר את המיקרופון',3000);return}$('exstart').style.display='none';exRun=true;await calibrate();
+  if(EXc.type==='air'){airV=[];exT=0;$('exhint').textContent='נושמים... ועכשיו ססססס';onFrame=fr=>{exT+=fr.dt;if(fr.db>noiseDb+8)airV.push(fr.db);lastF=fr.db;if(exT>=12)setTimeout(exDone,0)};animWM();return}
+  startNote();onFrame=fr=>exFrame(fr);animWM()});
+function startNote(){held=0;gap=0;noteStart=ac.currentTime;steadyRef=null;stepsUI();tone(tgt());$('exhint').textContent='🔊 להקשיב... ועכשיו לשיר: '+nname(tgt())}
+$('exhear').addEventListener('click',()=>{if(exRun)tone(tgt())});
+$('exskip').addEventListener('click',()=>{if(!exRun)return;res[exI]=false;nextNote()});
+function exFrame(fr){if(fr.muted){lastF=0;return}
+  if(!fr.f){gap+=fr.dt;if(gap>.25){held=0;steadyRef=null}lastF=0;return}
+  gap=0;let d=(f2m(fr.f)-tgt())*100;d=((d+600)%1200+1200)%1200-600;lastF=fr.f;lastDiff=d;
+  if(Math.abs(d)<=40){
+    if(EXc.steady){if(steadyRef==null&&held>.4)steadyRef=fr.db;if(steadyRef!=null&&fr.db<steadyRef-6){held=0;steadyRef=null;$('exhint').textContent='💪 הקול נחלש, עוד פעם חזק עד הסוף';return}}
+    held+=fr.dt;$('exhint').textContent=held>.2?'✓ מצוין, להחזיק!':'';
+    if(held>=EXc.hold){res[exI]=true;chime();setTimeout(()=>toast('יופי! 👏',900),0);nextNote()}}
+  else{held=Math.max(0,held-fr.dt);$('exhint').textContent=d<0?'⬆ קצת יותר גבוה':'⬇ קצת יותר נמוך'}
+  if(ac.currentTime-noteStart>18){res[exI]=false;nextNote()}}
+function nextNote(){exI++;if(exI>=EXc.notes.length){setTimeout(exDone,0);return}setTimeout(()=>{if(exRun)startNote()},700);held=0;stepsUI()}
+function exDone(){if(!exRun)return;exStop();let msg;
+  if(EXc.type==='air'){const m=med(airV),st=airV.length?airV.filter(x=>Math.abs(x-m)<=4).length/airV.length:0,p=Math.round(st*100);msg=airV.length<40?'לא שמעתי את ה"ססס". נסי קרוב יותר לטלפון.':p>=70?`🌟 ${p}% יציב! נשימה של זמרת.`:`${p}% יציב. נסי שוב: אוויר אחיד, כמו צמיג שמשחרר לאט.`}
+  else{const h=res.filter(x=>x).length;msg=h===EXc.notes.length?`🌟 כל ${h} הצלילים! כל הכבוד!`:`${h} מתוך ${EXc.notes.length} צלילים. עוד סיבוב ויהיה מושלם.`}
+  $('exhint').textContent=msg;$('exstart').style.display='block';$('exstart').textContent='🔁 עוד פעם';stepsUI();
+  const w=S.warm[today()]||(S.warm[today()]={});w[EXc.id]=true;if(Object.keys(w).length>=3)dayRec().warm=true;save()}
+function exStop(){exRun=false;micStop();drawWM(null)}
+function animWM(){if(!exRun)return;requestAnimationFrame(animWM);drawWM(true)}
+function drawWM(on){const cv=$('wm'),W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  if(EXc&&EXc.type==='air'){g.fillStyle='#ffffff';g.font='bold 22px Rubik';g.textAlign='center';g.fillText(on?`⏱️ ${Math.max(0,12-exT).toFixed(0)}`:'🌬️',W/2,40);
+    if(on){const m=airV.length>20?med(airV):null,y=v=>H-((v+70)/60)*H;if(m!=null){g.fillStyle='#1fa25a55';g.fillRect(0,y(m+4),W,y(m-4)-y(m+4))}g.fillStyle='#f6c445';g.beginPath();g.arc(W/2,Math.max(10,Math.min(H-10,y(lastF||-70))),18,0,7);g.fill()}return}
+  const band=40/300*(H/2);g.fillStyle='#1fa25a55';g.fillRect(0,H/2-band,W,band*2);g.strokeStyle='#1fa25a';g.lineWidth=3;g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+  g.fillStyle='#fff';g.font='bold 20px Rubik';g.textAlign='right';if(EXc&&EXc.notes)g.fillText('🎯 '+nname(tgt()),W-10,H/2-band-8);g.font='15px Rubik';g.fillStyle='#ffffffa0';g.fillText('גבוה מדי ⬆',W-10,22);g.fillText('נמוך מדי ⬇',W-10,H-10);
+  if(on&&lastF){const y=H/2-Math.max(-300,Math.min(300,lastDiff))/300*(H/2-14);g.fillStyle=Math.abs(lastDiff)<=40?'#5dffa0':'#f6c445';g.beginPath();g.arc(W/2,y,20,0,7);g.fill();
+    if(EXc&&EXc.hold){g.strokeStyle='#5dffa0';g.lineWidth=6;g.beginPath();g.arc(W/2,y,28,-Math.PI/2,-Math.PI/2+Math.min(1,held/EXc.hold)*Math.PI*2);g.stroke()}}}
+
+/* ---------- dance ---------- */
+const DS=['רוקדת בלי לשיר, עם השיר באוזניות, עד שהתנועות בגוף','מזמזמת (בפה סגור) תוך כדי ריקוד','שרה עם חצי מהתנועות, קטנות','שרה ורוקדת הכל, מול המראה, והדוח ירוק'];
+function renderDance(){$('dsteps').innerHTML=DS.map((t,i)=>`<div class="chk"><input type="checkbox" id="ds${i}" ${S.dsteps[i]?'checked':''}><label for="ds${i}" style="margin:0">${i+1}. ${t}</label></div>`).join('');DS.forEach((t,i)=>$('ds'+i).addEventListener('change',e=>{S.dsteps[i]=e.target.checked;dayRec().dance=true;save()}));
+  $('dmoves').innerHTML=parts().map((p,i)=>`<div class="part"><h3>${i+1}. ${esc(p.n)}</h3><div class="sub">💃 ${esc(p.mv)}</div></div>`).join('')}
+renderDance();
+
+/* ---------- tips ---------- */
+const TIPS=[
+ ['🌬️ הסוד מספר 1: אוויר','קול חזק ואחיד מגיע מהאוויר, לא מהגרון.',['נושמים מהבטן: הבטן יוצאת החוצה, הכתפיים לא עולות.','נושמים לפני כל משפט, גם כשנראה שעוד יש אוויר.','מסמנים במילים איפה נושמים, וזה קבוע בכל פעם.']],
+ ['💪 למה הקול נחלש פתאום?','יש 4 סיבות. לכל אחת פתרון:',['לא בטוחה במילים? לומדים אותן בעל פה, עד שאפשר לשיר אותן גם בחושך.','נגמר האוויר? נושמים יותר מוקדם, במקום שסימנת.','מפחדת מהצליל הגבוה? מתרגלים אותו לבד בחימום "קפיצות לגבוה".','זזה בריקוד? בצליל ארוך עומדים יציב (ראי "ריקוד").']],
+ ['📏 קול 7 מתוך 10, מההתחלה ועד הסוף','בוחרים עוצמה אחת ושומרים עליה.',['לא מתחילים חלש ו"מתחממים" באמצע. מהמילה הראשונה: 7.','בפזמון אפשר 8. אף פעם לא צועקים (10).','שרים עד הסוף של המילה האחרונה, ורק אז נושמים.','לחשוב שזורקים את הקול לקיר האחורי של האולם.']],
+ ['🚀 איך שרים גבוה בלי להיחלש','הצלילים הגבוהים צריכים יותר אוויר, לא יותר גרון.',['לא מרימים את הסנטר. הראש ישר, כמו שמסתכלים על הקהל.','פותחים את הפה לגובה (כמו ביצה), לא לרוחב.','חושבים שהצליל נופל מלמעלה, לא מטפסים אליו.','אם כואב או צורב בגרון: עוצרים, שותים מים, ושרים רך יותר.']],
+ ['🎯 איך לא לזייף','לזייף זה לא "אין לי קול". זה לא לשמוע מספיק טוב לפני ששרים.',['לפני כל חלק: להקשיב לו בשיר המקורי 3 פעמים (במסך "השיר לפי חלקים").','לשמוע את הצליל בראש לפני שפותחים את הפה.','לשיר עם אוזנייה אחת, ולשמוע גם את עצמך.','להקשיב להקלטה שלך בדוח. מה ששומעים, מתקנים.']],
+ ['🎤 על הבמה','',['המיקרופון במרחק אגרוף מהפה, כל הזמן באותו מרחק.','מבט לקהל, חיוך, ולשמוח. זה שיר שמח!','טעות? ממשיכים כאילו כלום. הקהל בכלל לא שם לב.','לפני העלייה: 3 נשימות עמוקות ו"ססס" אחד ארוך.']],
+ ['🍯 לשמור על הקול','',['לשתות הרבה מים כל היום (לא קרים מאוד).','לא לצעוק בהפסקות ביום שלפני ההופעה.','לישון טוב בלילה שלפני.','בבוקר של ההופעה: רק חימום קצר ושירה אחת. לשמור כוח.']],
+ ['📅 התוכנית שלי עד ההופעה','כל יום 20-25 דקות:',['🔥 חימום (5 דקות).','🎧 חלק אחד חדש: להקשיב, לזמזם, לשיר עד 80 (10 דקות).','🎤 שירה מלאה פעם אחת + להקשיב לרגע אחד מהדוח (5 דקות).','💃 ריקוד: שלב אחד בכל יום (5 דקות).','3 ימים לפני ההופעה: כל יום 2 שירות מלאות עם ריקוד מול המראה, כמו בהופעה אמיתית.']]
+];
+$('tipcards').innerHTML=TIPS.map(([h,p,l])=>`<div class="card"><h3>${h}</h3>${p?`<p class="sub">${p}</p>`:''}<ul class="tips">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+/* ---------- lyrics ---------- */
+$('lt').value=S.lyrics;$('lt').addEventListener('input',()=>{S.lyrics=$('lt').value;save()});
+
+/* sing entry from parts */
+addEventListener('hashchange',()=>{if(location.hash==='#sing'){setSingMode(singRange)}if(location.hash==='#dance')renderDance()});
+go(location.hash.slice(1)||'home');
+}
+</script>
+</body>
+</html>
