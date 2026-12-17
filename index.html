@@ -576,7 +576,7 @@ $('exlist').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');i
 let exRun=false,EXc=null,exI=0,held=0,res=[],gap=0,lastF=0,lastDiff=0,exT=0,airV=[],noteStart=0,steadyRef=null;
 function openEx(i){EXc=EX[i];$('exname').textContent=EXc.b+' '+EXc.n;$('exdesc').textContent=EXc.d;exI=0;res=[];$('exhint').textContent='';$('exstart').style.display='block';$('exhear').style.display=EXc.notes?'inline-block':'none';$('exskip').style.display=EXc.notes?'inline-block':'none';stepsUI();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='ex'));scrollTo(0,0);drawWM(null)}
 $('exback').addEventListener('click',()=>{exStop();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='warm'));renderWarm()});
-const tgt=()=>P(EXc.notes[exI])+off();
+const tgt=()=>P(EXc.notes[Math.min(exI,EXc.notes.length-1)])+off();
 function stepsUI(){if(!EXc.notes){$('exsteps').innerHTML='';return}$('exsteps').innerHTML=EXc.notes.map((n,i)=>`<span class="${res[i]===true?'hit':res[i]===false?'miss':i===exI&&exRun?'cur':''}">${nname(P(n)+off())}</span>`).join('')}
 $('exstart').addEventListener('click',async()=>{try{await micStart()}catch(e){toast('🎤 צריך לאשר את המיקרופון',3000);return}$('exstart').style.display='none';exRun=true;await calibrate();
   if(EXc.type==='air'){airV=[];exT=0;$('exhint').textContent='נושמים... ועכשיו ססססס';onFrame=fr=>{exT+=fr.dt;if(fr.db>noiseDb+8)airV.push(fr.db);lastF=fr.db;if(exT>=12)setTimeout(exDone,0)};animWM();return}
@@ -584,7 +584,7 @@ $('exstart').addEventListener('click',async()=>{try{await micStart()}catch(e){to
 function startNote(){held=0;gap=0;noteStart=ac.currentTime;steadyRef=null;stepsUI();tone(tgt());$('exhint').textContent='🔊 להקשיב... ועכשיו לשיר: '+nname(tgt())}
 $('exhear').addEventListener('click',()=>{if(exRun)tone(tgt())});
 $('exskip').addEventListener('click',()=>{if(!exRun)return;res[exI]=false;nextNote()});
-function exFrame(fr){if(fr.muted){lastF=0;return}
+function exFrame(fr){if(!exRun||exI>=EXc.notes.length)return;if(fr.muted){lastF=0;return}
   if(!fr.f){gap+=fr.dt;if(gap>.25){held=0;steadyRef=null}lastF=0;return}
   gap=0;let d=(f2m(fr.f)-tgt())*100;d=((d+600)%1200+1200)%1200-600;lastF=fr.f;lastDiff=d;
   if(Math.abs(d)<=40){
