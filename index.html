@@ -357,7 +357,7 @@ getSong().then(x=>{if(x&&x.b)setSong(x.b,x.n)});
 
 /* ---------- navigation ---------- */
 const screens=['home','parts','sing','report','warm','ex','dance','tips','lyrics'];
-function go(id){if(!screens.includes(id))id='home';stopAll();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);if(id==='home')renderHome();if(id==='warm')renderWarm();if(id==='parts')renderParts();if(id==='sing'&&!singRange)setSingMode(null)}
+function go(id){if(!screens.includes(id))id='home';stopAll();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);if(id==='home')renderHome();if(id==='warm')renderWarm();if(id==='parts')renderParts();if(id==='report'&&wins.length)setTimeout(drawTL,40);if(id==='sing'&&!singRange)setSingMode(null)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){const id=b.dataset.go;if(id==='sing')singRange=null;if(location.hash==='#'+id)go(id);else location.hash=id}});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
