@@ -392,7 +392,7 @@ function yin(x){
 }
 async function ensureAC(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();sr=ac.sampleRate;ds=Math.max(1,Math.round(sr/16000))}if(ac.state!=='running')await ac.resume()}
 async function micStart(){
-  await ensureAC();
+  micStop();await ensureAC();micStop();
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   src=ac.createMediaStreamSource(stream);proc=ac.createScriptProcessor(2048,1,1);sink=ac.createGain();sink.gain.value=0;
   src.connect(proc);proc.connect(sink);sink.connect(ac.destination);
@@ -460,7 +460,11 @@ function setSingMode(r){$('singtitle').textContent=r?`🎤 חלק ${r.i+1}: ${pa
 $('dmirror').addEventListener('click',()=>{singRange=null;$('camon').checked=true;location.hash='sing'});
 $('go').addEventListener('click',startSing);
 $('stop').addEventListener('click',()=>finishSing(true));
+let starting=false;
 async function startSing(){
+  if(singing||starting)return;starting=true;try{await startSing2()}finally{starting=false}
+}
+async function startSing2(){
   curRange=singRange?{i:singRange.i,a:parts()[singRange.i].t,b:partEnd(singRange.i)}:null;
   try{await micStart()}catch(e){toast('🎤 צריך לאשר את המיקרופון',3000);return}
   if($('camon').checked)await camStart();
@@ -578,7 +582,7 @@ function openEx(i){EXc=EX[i];$('exname').textContent=EXc.b+' '+EXc.n;$('exdesc')
 $('exback').addEventListener('click',()=>{exStop();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='warm'));renderWarm()});
 const tgt=()=>P(EXc.notes[Math.min(exI,EXc.notes.length-1)])+off();
 function stepsUI(){if(!EXc.notes){$('exsteps').innerHTML='';return}$('exsteps').innerHTML=EXc.notes.map((n,i)=>`<span class="${res[i]===true?'hit':res[i]===false?'miss':i===exI&&exRun?'cur':''}">${nname(P(n)+off())}</span>`).join('')}
-$('exstart').addEventListener('click',async()=>{try{await micStart()}catch(e){toast('🎤 צריך לאשר את המיקרופון',3000);return}$('exstart').style.display='none';exRun=true;await calibrate();
+$('exstart').addEventListener('click',async()=>{if(exRun)return;exRun=true;try{await micStart()}catch(e){exRun=false;toast('🎤 צריך לאשר את המיקרופון',3000);return}$('exstart').style.display='none';await calibrate();
   if(EXc.type==='air'){airV=[];exT=0;$('exhint').textContent='נושמים... ועכשיו ססססס';onFrame=fr=>{exT+=fr.dt;if(fr.db>noiseDb+8)airV.push(fr.db);lastF=fr.db;if(exT>=12)setTimeout(exDone,0)};animWM();return}
   startNote();onFrame=fr=>exFrame(fr);animWM()});
 function startNote(){held=0;gap=0;noteStart=ac.currentTime;steadyRef=null;stepsUI();tone(tgt());$('exhint').textContent='🔊 להקשיב... ועכשיו לשיר: '+nname(tgt())}
